@@ -3,6 +3,18 @@
 All notable changes to Terminal. This file is the engineering record; the
 [README](README.md) is the user-facing description.
 
+## 2.3.1
+
+h1 to h3 were indented 26px in Live Preview and source mode. 2.3.0 kept the
+fold arrow inside the heading's clip box with a -26px start margin and 26px
+of start padding, but Obsidian sets `.cm-content > * { margin: 0 !important }`,
+so in the editor the margin was dropped and only the padding applied. The
+clip box is now `overflow-clip-margin: content-box 26px` with 26px of end
+padding: nothing moves on the start side, the arrow stays visible, and the
+rule still ends at the column edge. Checked in headless Chrome against
+Obsidian 1.15.1's own `app.css`; heading and body text start at the same x in
+both views.
+
 ## 2.3.0
 
 Fixes:

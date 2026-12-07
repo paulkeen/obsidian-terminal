@@ -1030,15 +1030,18 @@ body.terminal-tree-glyphs .nav-file-title.is-active::before {
    which made every link, code span and bold run in a heading its own flex
    item: spaces collapsed and a gap appeared around each.)
 
-   overflow-x: clip cuts both sides, and Obsidian hangs the fold arrow in the
-   gutter left of the heading. So the box is widened 26px to the left with a
-   negative margin and matching padding: the text stays put and the arrow is
-   inside the padding box. */
+   overflow-x: clip alone would also cut the fold arrow Obsidian hangs in the
+   gutter left of the heading. So the clip box is the content box grown 26px
+   on every side, and the line gives up 26px of end padding to pay for it:
+   the clip's left edge reaches into the gutter, its right edge lands exactly
+   on the column edge, and the heading text does not move. Nothing here may
+   use margin: Obsidian sets .cm-content > * { margin: 0 !important }, which
+   is why 2.3.0's negative-margin version indented h1 to h3 in the editor. */
 body.terminal-rule-headings .markdown-rendered :is(h1, h2, h3),
 body.terminal-rule-headings .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-1, .HyperMD-header-2, .HyperMD-header-3) {
-  overflow-x: clip;
-  margin-inline-start: -26px;
-  padding-inline-start: 26px;
+  overflow: clip;
+  overflow-clip-margin: content-box 26px;
+  padding-inline-end: 26px;
 }
 body.terminal-rule-headings .markdown-rendered :is(h1, h2, h3)::after,
 body.terminal-rule-headings .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-1, .HyperMD-header-2, .HyperMD-header-3)::after {
