@@ -10,19 +10,17 @@ phosphor colours, dark and light. Readable at 2am on a dimmed laptop.
 
 </div>
 
-<!-- ────────────────────────────────────────────────────────────────────────
-     SCREENSHOTS GO HERE. Drop the files in assets/ and uncomment.
-     The community directory also needs assets/screenshot.png at 512x288.
-
-![Terminal](assets/hero.png)
+![Terminal: green phosphor, two panes](assets/hero.png)
 
 | Green | Amber |
 |:--:|:--:|
 | ![Green phosphor](assets/green.png) | ![Amber phosphor](assets/amber.png) |
 | **Cyan** | **Paper-white** |
-| ![Cyan](assets/cyan.png) | ![Paper-white](assets/white.png) |
+| ![Cyan phosphor](assets/cyan.png) | ![Paper-white phosphor](assets/white.png) |
+| **Green, light** | **Amber, light** |
+| ![Green, light mode](assets/light-green.png) | ![Amber, light mode](assets/light-amber.png) |
 
-     ──────────────────────────────────────────────────────────────────────── -->
+<sub>Screenshots are of Obsidian 1.15.1 with the theme's default settings and a demo vault of made-up notes.</sub>
 
 ## Why this one
 
