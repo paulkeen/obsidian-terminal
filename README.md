@@ -70,7 +70,14 @@ than an afterthought.
 - **Segmented status line**, with optional Nerd Font powerline separators.
 - **Box-drawing tables.** Borders on every cell edge, so intersections read
   as `─┼─`.
-- **Optional line-number gutter** in the editor.
+- **Window-list tabs.** Numbered `1:name` like tmux, matching the go-to-tab
+  hotkeys. The active tab of the focused pane is reverse video.
+- **Focus you can see.** Unfocused pane groups dim, only the focused editor
+  shows the active-line band, and an unfocused editor keeps a hollow cursor.
+- **Notched callouts.** A frame in the callout's type colour with the title
+  on the top rule.
+- **ASCII checkboxes.** `[x]`, `[/]`, `[-]`, `[>]`, `[<]`, `[!]`, `[?]`, `[*]`
+  draw their status character in the box, in ANSI colours.
 
 ### Four phosphors, two modes
 
@@ -141,7 +148,9 @@ All under **Settings → Style Settings → Terminal**.
 | Ruled headings | on | |
 | Segmented status line | on | |
 | Powerline separators | off | needs a Nerd Font |
-| Line-number gutter | off | |
+| Window-list tabs | on | numbered, reverse-video active tab |
+| ASCII checkboxes | on | status character in the box |
+| Dim unfocused panes | on | |
 | Scanlines | on | intensity slider |
 | Phosphor bloom | on | `h1` and note title |
 | Convergence error | off | |
@@ -216,7 +225,9 @@ Toggle classes, if you would rather hard-set them than use the plugin:
 | Ruled headings | `terminal-rule-headings` |
 | Status line | `terminal-statusline` |
 | Powerline separators | `terminal-powerline` |
-| Line-number gutter | `terminal-gutter` |
+| Window-list tabs | `terminal-tab-list` |
+| ASCII checkboxes | `terminal-ascii-checkboxes` |
+| Dim unfocused panes | `terminal-dim-inactive` |
 | Scanlines | `terminal-scanlines` |
 | Bloom | `terminal-glow` |
 | Convergence error | `terminal-aberration` |
@@ -227,8 +238,8 @@ Toggle classes, if you would rather hard-set them than use the plugin:
 
 ## Compatibility
 
-Obsidian 1.5 or newer. Derived tints use `color-mix`, which needs Chromium 111;
-Obsidian 1.5 ships well past that.
+Obsidian 1.13 or newer, which is where callout colours became full colour
+values.
 
 Because the theme overrides documented CSS variables rather than hard-coding
 element styles, reading view, live preview, graph, Canvas, callouts, tables,

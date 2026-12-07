@@ -3,6 +3,58 @@
 All notable changes to Terminal. This file is the engineering record; the
 [README](README.md) is the user-facing description.
 
+## 2.3.0
+
+Fixes:
+
+- **Callout colours.** The `--callout-*` type variables held HSL triplets
+  (`220, 100%, 74%`). Obsidian consumes them as `color: var(--callout-color)`
+  and `color-mix(in oklch, var(--callout-color) ...)`, so they were invalid
+  and every callout rendered as the same grey box with a neutral title. They
+  are full colours from the ANSI set now. `minAppVersion` is 1.13.0, the
+  release whose docs describe the full-colour form.
+- **Ruled headings in reading view** used `display: flex`, which made every
+  link, code span and bold run in a heading its own flex item: spaces
+  collapsed and a gap appeared around each. Reading view now uses the same
+  inline-block rule as the editor.
+- **Heading fold arrows.** `overflow-x: clip` on ruled heading lines also
+  clipped the fold arrow in the left gutter. The heading box is widened 26px
+  to the left (negative margin, matching padding), so the arrow is inside it.
+- **Line-number gutter removed.** It counted `.cm-line` elements, but
+  CodeMirror only renders lines near the viewport, so the numbers restarted
+  while scrolling. Use Obsidian's own Editor > Show line number.
+- **Sidebar step.** Note and sidebar grounds were 1.04:1 apart on every dark
+  palette (the 2.1.0 entry's "1.13 to 1.17" held only for the raised
+  surface). Now 1.09 to 1.11, with raised at 1.13 to 1.16 over the note.
+- **Muted and faint tiers lifted** on green, amber and cyan dark: muted is
+  8.0 to 8.4:1 on the note (was about 7.2), faint 4.5 to 4.7 (was about 3.95).
+  These carry nav items, tabs and the status bar at 12 to 13px.
+- **h4 was weaker than bold body text.** h4 is bright white; h5 and h6 are
+  small uppercase labels in the muted and faint tiers.
+- **Tabs stayed rounded at radius 0.** `--tab-curve` and `--tab-radius-active`
+  are not tied to `--radius-*`.
+- **Scanlines** covered Canvas, graph, PDF and image views. Notes only now,
+  and off on mobile.
+
+Changes:
+
+- **Heading ladder** is 1.5 / 1.25 / 1.1 / 1 / 0.85 / 0.85em instead of
+  Obsidian's 10% steps. The h1 rule is drawn in the accent.
+- **Notched callouts.** A frame in the type colour with the title on the top
+  rule, the same construction as the sidebar pane frames.
+- **Window-list tabs** *(toggle, on)*: numbered `1:name`, and the active tab
+  of the focused pane group is reverse video.
+- **Focus.** The active-line band and the blinking title underscore appear
+  only in the focused pane; an unfocused editor shows a hollow block cursor;
+  notes in unfocused pane groups dim *(toggle, on)*.
+- **ASCII checkboxes** *(toggle, on)*: the status character (`x / - > < ! ? *`)
+  is drawn inside the box in ANSI colours. The box keeps its size, so list
+  alignment is unchanged.
+- **Folders** are brighter and heavier than files; tree guides are visible.
+- **Inline code** is bright neutral without a border, so the accent is left
+  for headings, links and the cursor.
+- `--file-line-width` is `80ch`.
+
 ## 2.2.1
 
 Scanlines default to `0.06` instead of `0.045`. On the 2.1 slate grounds the

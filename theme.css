@@ -13,7 +13,8 @@
                               at body scope, so light mode gets everything)
      4.  Typography
      5.  Components
-     6.  TUI chrome          (frames, tree glyphs, ruled headings, statusline)
+     6.  TUI chrome          (frames, tree glyphs, ruled headings, statusline,
+                              window-list tabs, focus, ASCII checkboxes)
      7.  CRT effects         (scoped to the note surface only)
      8.  Motion + accessibility
 
@@ -100,11 +101,23 @@ settings:
     type: class-toggle
     default: false
   -
-    id: terminal-gutter
-    title: Line-number gutter
-    description: Numbers the lines in the editor, like a real editor.
+    id: terminal-tab-list
+    title: Window-list tabs
+    description: Numbers the tabs like a tmux window list and draws the active tab of the focused pane in reverse video. The numbers match the go-to-tab hotkeys.
     type: class-toggle
-    default: false
+    default: true
+  -
+    id: terminal-ascii-checkboxes
+    title: ASCII checkboxes
+    description: Draws the task status character itself (x / - > < ! ? *) inside the box, in ANSI colours.
+    type: class-toggle
+    default: true
+  -
+    id: terminal-dim-inactive
+    title: Dim unfocused panes
+    description: Fades notes in pane groups that do not have focus, the way tmux dims inactive panes.
+    type: class-toggle
+    default: true
   -
     id: terminal-crt
     title: CRT effects
@@ -237,9 +250,9 @@ body.theme-dark.terminal-green {
      the note (bezel round a lit screen). Body text is a green-cast neutral:
      saturated green is reserved for signal (headings, links, cursor, active
      item), so it reads as accent instead of covering every lit pixel. */
-  --term-bg: #0e1315;  --term-bg-alt: #0a0e10;  --term-bg-raised: #162024;
+  --term-bg: #11181a;  --term-bg-alt: #070a0b;  --term-bg-raised: #1a262b;
   --term-border: #223036;  --term-border-hi: #35504f;
-  --term-fg: #c9d6cf;  --term-fg-bright: #62f5a0;  --term-fg-dim: #8ea69b;  --term-fg-faint: #62786f;  --term-fg-dim-base: #8ea69b;
+  --term-fg: #c9d6cf;  --term-fg-bright: #62f5a0;  --term-fg-dim: #a0b5ab;  --term-fg-faint: #6f867c;  --term-fg-dim-base: #a0b5ab;
   --term-fg-bold: #e8f2ec;
   --term-glow: rgba(98, 245, 160, 0.45);
   --term-glow-minor: transparent;
@@ -250,9 +263,9 @@ body.theme-dark.terminal-green {
 body.theme-dark.terminal-amber {
   /* Same treatment as green: warm-charcoal ground, sidebars darker than the
      note, warm-neutral body text, amber kept for signal. */
-  --term-bg: #14110e;  --term-bg-alt: #0f0d0a;  --term-bg-raised: #221c16;
+  --term-bg: #191511;  --term-bg-alt: #0b0907;  --term-bg-raised: #282119;
   --term-border: #2f2820;  --term-border-hi: #4d4232;
-  --term-fg: #ddd3c3;  --term-fg-bright: #ffc35c;  --term-fg-dim: #aa9d89;  --term-fg-faint: #7d705e;  --term-fg-dim-base: #aa9d89;
+  --term-fg: #ddd3c3;  --term-fg-bright: #ffc35c;  --term-fg-dim: #b8ab97;  --term-fg-faint: #8a7d6b;  --term-fg-dim-base: #b8ab97;
   --term-fg-bold: #f6efe3;
   --term-glow: rgba(255, 195, 92, 0.45);
   --term-glow-minor: transparent;
@@ -263,9 +276,9 @@ body.theme-dark.terminal-amber {
 body.theme-dark.terminal-cyan {
   /* Cyan on a blue slate (~216 deg), so the accent has hue distance from the
      ground; cool-neutral body text, cyan kept for signal. */
-  --term-bg: #0e1218;  --term-bg-alt: #0a0d12;  --term-bg-raised: #161c25;
+  --term-bg: #11161d;  --term-bg-alt: #07090d;  --term-bg-raised: #1a222c;
   --term-border: #212b37;  --term-border-hi: #344a55;
-  --term-fg: #c8d5db;  --term-fg-bright: #52eaea;  --term-fg-dim: #8ea3ad;  --term-fg-faint: #637680;  --term-fg-dim-base: #8ea3ad;
+  --term-fg: #c8d5db;  --term-fg-bright: #52eaea;  --term-fg-dim: #a0b4bd;  --term-fg-faint: #70848e;  --term-fg-dim-base: #a0b4bd;
   --term-fg-bold: #e6f0f4;
   --term-glow: rgba(82, 234, 234, 0.42);
   --term-glow-minor: transparent;
@@ -276,7 +289,7 @@ body.theme-dark.terminal-cyan {
 body.theme-dark.terminal-white {
   /* Already neutral; only the grounds flip so the sidebars sit darker. */
   --term-fg-bold: var(--term-fg-bright);  --term-glow-minor: var(--term-glow);
-  --term-bg: #111314;  --term-bg-alt: #0c0e0f;  --term-bg-raised: #1a1d1e;
+  --term-bg: #151718;  --term-bg-alt: #090a0b;  --term-bg-raised: #1f2324;
   --term-border: #262a2c;  --term-border-hi: #414749;
   --term-fg: #dbe2dd;  --term-fg-bright: #ffffff;  --term-fg-dim: #a8b2ab;  --term-fg-faint: #7b857e;  --term-fg-dim-base: #a8b2ab;
   --term-glow: rgba(255, 255, 255, 0.32);
@@ -443,7 +456,7 @@ body {
   --nav-item-color-selected: var(--term-fg-bright);
   --nav-item-background-active: var(--term-tint-2);
   --nav-item-background-hover: var(--term-tint-1);
-  --nav-indentation-guide-color: var(--term-border);
+  --nav-indentation-guide-color: var(--term-border-hi);
   --nav-collapse-icon-color: var(--term-fg-dim);
   --nav-collapse-icon-color-collapsed: var(--term-fg-faint);
   --nav-heading-color: var(--term-fg);
@@ -459,6 +472,11 @@ body {
   --tab-outline-color: var(--term-border);
   --tab-outline-width: 1px;
   --tab-background-active: var(--term-bg);
+  /* Obsidian's tab corners are their own variables, not tied to --radius-*,
+     so at radius 0 the tabs stayed rounded. */
+  --tab-curve: var(--term-radius);
+  --tab-radius: var(--term-radius);
+  --tab-radius-active: var(--term-radius) var(--term-radius) 0 0;
 
   /* interactive */
   --interactive-normal: var(--term-bg-raised);
@@ -488,10 +506,22 @@ body {
   --h1-color: var(--term-fg-bright);
   --h2-color: var(--term-fg-bright);
   --h3-color: var(--term-fg-bright);
-  --h4-color: var(--term-fg);
-  --h5-color: var(--term-fg);
-  --h6-color: var(--term-fg-dim);
-  --h1-weight: 700; --h2-weight: 700; --h3-weight: 600;
+  /* h4 is "bright white" like bold, so a heading is never weaker than the
+     bold text under it. h5 and h6 are small caps-style labels. */
+  --h4-color: var(--term-fg-bold);
+  --h5-color: var(--term-fg-dim);
+  --h6-color: var(--term-fg-faint);
+  --h1-weight: 700; --h2-weight: 700; --h3-weight: 700;
+  --h4-weight: 700; --h5-weight: 600; --h6-weight: 600;
+  /* Obsidian's default ladder (1.618 / 1.462 / 1.318 / 1.188 / 1.076 / 1)
+     steps about 10% a level, which is hard to tell apart in one face and one
+     colour. Fewer sizes, bigger steps; the lower levels differ by colour and
+     case instead. */
+  --h1-size: 1.5em; --h2-size: 1.25em; --h3-size: 1.1em;
+  --h4-size: 1em;   --h5-size: 0.85em; --h6-size: 0.85em;
+
+  /* The measure in characters: 80 columns at any font size. */
+  --file-line-width: 80ch;
   --inline-title-color: var(--term-fg-bright);
 
   /* code */
@@ -564,20 +594,23 @@ body {
   --graph-text: var(--term-fg);
 
   /* callouts, driven off the ANSI set so meaning survives the monochrome */
-  --callout-default: var(--accent-h), var(--accent-s), var(--accent-l);
-  --callout-info: 220, 100%, 74%;
-  --callout-summary: 180, 68%, 66%;
-  --callout-tip: 180, 68%, 66%;
-  --callout-todo: 220, 100%, 74%;
-  --callout-success: var(--accent-h), var(--accent-s), var(--accent-l);
-  --callout-question: 42, 100%, 74%;
-  --callout-warning: 30, 100%, 67%;
-  --callout-important: 285, 100%, 81%;
-  --callout-fail: 0, 100%, 71%;
-  --callout-error: 0, 100%, 71%;
-  --callout-bug: 0, 100%, 71%;
-  --callout-example: 315, 100%, 77%;
-  --callout-quote: var(--accent-h), 20%, 60%;
+  /* Full colours. Obsidian consumes these as color: var(--callout-color) and
+     color-mix(in oklch, var(--callout-color) ...), so the comma triplets this
+     block used to hold were invalid and every callout fell back to neutral. */
+  --callout-default: var(--term-fg-bright);
+  --callout-info: var(--term-ansi-blue);
+  --callout-summary: var(--term-ansi-cyan);
+  --callout-tip: var(--term-ansi-cyan);
+  --callout-todo: var(--term-ansi-blue);
+  --callout-success: var(--term-fg-bright);
+  --callout-question: var(--term-ansi-yellow);
+  --callout-warning: var(--term-ansi-orange);
+  --callout-important: var(--term-ansi-violet);
+  --callout-fail: var(--term-ansi-red);
+  --callout-error: var(--term-ansi-red);
+  --callout-bug: var(--term-ansi-red);
+  --callout-example: var(--term-ansi-magenta);
+  --callout-quote: var(--term-fg-dim);
 }
 
 
@@ -631,9 +664,9 @@ body.terminal-prop-body {
 /* --- inline code and code blocks ----------------------------------------- */
 code, .cm-inline-code, .markdown-rendered code {
   background: var(--term-bg-raised);
-  border: 1px solid var(--term-border);
+  border: none;
   border-radius: var(--term-radius);
-  color: var(--term-fg-bright);
+  color: var(--term-fg-bold);
   padding: 0.05em 0.35em;
 }
 .markdown-rendered pre,
@@ -684,20 +717,41 @@ code, .cm-inline-code, .markdown-rendered code {
   padding-left: 1em;
 }
 
-/* --- callouts: framed, with the title on the rule ------------------------ */
+/* --- callouts: a frame in the type colour, title notched into the top rule.
+   Same construction as the sidebar pane frames. The frame is a pseudo-element
+   inset by half the title's height, so the title sits on the rule without
+   anything leaving the callout's own box (Live Preview clips embeds). The
+   title's background is the note surface, which punches the notch. ---------- */
 .callout {
-  --callout-border-width: 1px;
-  --callout-border-opacity: 0.55;
   --callout-radius: var(--term-radius);
-  background: var(--term-bg-raised);
-  border: 1px solid var(--term-border-hi);
+  --callout-padding: 0 1em 0.7em;
+  --callout-title-padding: 0 0.6em;
+  position: relative;
+  border: none;
+  background: transparent;
+}
+.callout::before {
+  content: "";
+  position: absolute;
+  inset: 0.62em 0 0 0;            /* half of the title: 0.82em x 1.5 / 2 */
+  border: 1px solid color-mix(in srgb, var(--callout-color) 60%, transparent);
+  border-radius: var(--term-radius);
+  pointer-events: none;
 }
 .callout-title {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline-start: -0.3em;
+  background: var(--background-primary);
   font-family: var(--term-display-font);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   font-size: 0.82em;
+  line-height: 1.5;
+  align-items: center;
 }
+.callout-content { position: relative; padding-top: 0.25em; }
 
 /* --- horizontal rule ----------------------------------------------------- */
 .markdown-rendered hr, .cm-hr {
@@ -747,8 +801,10 @@ input[type="checkbox"] { border-width: 1px; }
 }
 
 /* --- active line --------------------------------------------------------- */
-.cm-active.cm-line,
-.cm-activeLineGutter { background: var(--term-tint-1); }
+/* Only in the pane that has focus. Every open editor keeps a .cm-active line,
+   so an unscoped band made two panes look equally live. */
+.workspace-leaf.mod-active .cm-active.cm-line,
+.workspace-leaf.mod-active .cm-activeLineGutter { background: var(--term-tint-1); }
 
 /* --- links: keep the underline off the descenders ----------------------- */
 .markdown-rendered a, .cm-link, .cm-hmd-internal-link, a.internal-link {
@@ -930,6 +986,12 @@ body.terminal-tree-glyphs .nav-file-title::before {
   color: var(--term-fg-faint);
 }
 
+/* Folders read brighter and heavier than files, the way ls marks directories. */
+.nav-folder-title {
+  --nav-item-color: var(--term-fg);
+  font-weight: 600;
+}
+
 /* Reverse video on the open file, the way ranger and lazygit mark the
    selected row: a solid phosphor bar with ground-coloured text. One strong
    focal point in an otherwise neutral tree, and it does not depend on hue,
@@ -961,45 +1023,25 @@ body.terminal-tree-glyphs .nav-file-title.is-active::before {
    6c. Ruled headings. Replaces v1's "#" / "##" prompts, which every theme in
    this genre already had. h1 gets a double rule, h2 single, h3 dashed.
    -------------------------------------------------------------------------- */
-body.terminal-rule-headings .markdown-rendered h1,
-body.terminal-rule-headings .markdown-rendered h2,
-body.terminal-rule-headings .markdown-rendered h3 {
-  display: flex;
-  align-items: center;
-  gap: 0.65em;
-}
-body.terminal-rule-headings .markdown-rendered h1::after,
-body.terminal-rule-headings .markdown-rendered h2::after,
-body.terminal-rule-headings .markdown-rendered h3::after {
-  content: "";
-  flex: 1 1 2em;
-  min-width: 1.5em;
-  align-self: center;
-}
-body.terminal-rule-headings .markdown-rendered h1::after {
-  border-top: 3px double var(--term-border-hi);
-}
-body.terminal-rule-headings .markdown-rendered h2::after {
-  border-top: 1px solid var(--term-border-hi);
-}
-body.terminal-rule-headings .markdown-rendered h3::after {
-  border-top: 1px dashed var(--term-border);
-}
+/* One construction for reading view, Live Preview and source mode. The rule
+   is an inline-block 100vw wide with a -100vw end margin: it advances the line
+   by its 0.65em start margin only, so it never wraps, and overflow-x: clip
+   trims it at the column edge. (Reading view used display: flex until 2.3,
+   which made every link, code span and bold run in a heading its own flex
+   item: spaces collapsed and a gap appeared around each.)
 
-/* The same rules in Live Preview and source mode. A CodeMirror line cannot
-   be a flex container (its text would stop wrapping inside spans), so the
-   rule is an inline-block 100vw wide with a -100vw end margin: it advances
-   the line by its 0.65em start margin only, so it never wraps, and
-   overflow-x: clip trims it at the column edge. The gutter toggle uses
-   ::before on the same lines, so the two do not collide. */
-body.terminal-rule-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1,
-body.terminal-rule-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2,
-body.terminal-rule-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-3 {
+   overflow-x: clip cuts both sides, and Obsidian hangs the fold arrow in the
+   gutter left of the heading. So the box is widened 26px to the left with a
+   negative margin and matching padding: the text stays put and the arrow is
+   inside the padding box. */
+body.terminal-rule-headings .markdown-rendered :is(h1, h2, h3),
+body.terminal-rule-headings .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-1, .HyperMD-header-2, .HyperMD-header-3) {
   overflow-x: clip;
+  margin-inline-start: -26px;
+  padding-inline-start: 26px;
 }
-body.terminal-rule-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1::after,
-body.terminal-rule-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2::after,
-body.terminal-rule-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-3::after {
+body.terminal-rule-headings .markdown-rendered :is(h1, h2, h3)::after,
+body.terminal-rule-headings .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-header-1, .HyperMD-header-2, .HyperMD-header-3)::after {
   content: "";
   display: inline-block;
   width: 100vw;
@@ -1007,14 +1049,25 @@ body.terminal-rule-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-heade
   vertical-align: middle;
   pointer-events: none;
 }
+/* h1 double and in the accent, h2 solid, h3 dashed. */
+body.terminal-rule-headings .markdown-rendered h1::after,
 body.terminal-rule-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-1::after {
-  border-top: 3px double var(--term-border-hi);
+  border-top: 3px double color-mix(in srgb, var(--term-fg-bright) 55%, transparent);
 }
+body.terminal-rule-headings .markdown-rendered h2::after,
 body.terminal-rule-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-2::after {
   border-top: 1px solid var(--term-border-hi);
 }
+body.terminal-rule-headings .markdown-rendered h3::after,
 body.terminal-rule-headings .markdown-source-view.mod-cm6 .cm-line.HyperMD-header-3::after {
-  border-top: 1px dashed var(--term-border);
+  border-top: 1px dashed var(--term-border-hi);
+}
+
+/* h5 and h6 as labels: small, uppercase, letterspaced. */
+.markdown-rendered :is(h5, h6),
+.cm-header-5, .cm-header-6 {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
 }
 
 /* --------------------------------------------------------------------------
@@ -1061,37 +1114,101 @@ body.terminal-powerline .status-bar .status-bar-item:last-child::after {
 }
 
 /* --------------------------------------------------------------------------
-   6e. Tabs, bracketed like a window list.
+   6e. Tabs as a tmux window list.
    -------------------------------------------------------------------------- */
 .workspace-tab-header-inner-title {
   font-size: 0.86em;
   letter-spacing: 0.04em;
 }
+/* The active tab of a pane group that does not have focus: a quiet top rule. */
 .workspace-tab-header.is-active {
+  box-shadow: inset 0 2px 0 0 var(--term-border-hi);
+}
+.mod-root .workspace-tabs.mod-active .workspace-tab-header.is-active {
   box-shadow: inset 0 2px 0 0 var(--term-fg-bright);
 }
 
+/* Numbered, 1:name, matching the go-to-tab hotkeys. */
+body.terminal-tab-list .mod-root .workspace-tab-header-container-inner {
+  counter-reset: term-tab;
+}
+body.terminal-tab-list .mod-root .workspace-tab-header {
+  counter-increment: term-tab;
+}
+body.terminal-tab-list .mod-root .workspace-tab-header-inner-title::before {
+  content: counter(term-tab) ":";
+  opacity: 0.6;
+}
+
+/* Reverse video on the active tab of the focused group, and only there, so
+   the bar says which pane the keyboard is in. Set through Obsidian's tab
+   variables so its own background and outline rules agree. */
+body.terminal-tab-list .mod-root .workspace-tabs.mod-active .workspace-tab-header.is-active {
+  --tab-background-active: var(--term-fg-bright);
+  --tab-text-color-active: var(--term-bg);
+  --tab-text-color-focused-active: var(--term-bg);
+  --tab-text-color-focused-active-current: var(--term-bg);
+  --icon-color: var(--term-bg);
+  --icon-color-hover: var(--term-bg);
+  --icon-color-focused: var(--term-bg);
+  color: var(--term-bg);
+  box-shadow: none;
+}
+body.terminal-tab-list .mod-root .workspace-tabs.mod-active .workspace-tab-header.is-active .workspace-tab-header-inner-title {
+  font-weight: 700;
+}
+
 /* --------------------------------------------------------------------------
-   6f. Optional line-number gutter in the editor.
+   6f. Focus. A TUI carries focus on the frame, not the content.
    -------------------------------------------------------------------------- */
-body.terminal-gutter .cm-contentContainer .cm-content {
-  counter-reset: term-line;
+/* Fade notes in groups without focus. :only-of-type keeps a lone group from
+   fading when focus moves to a sidebar. */
+body.terminal-dim-inactive .mod-root .workspace-tabs:not(.mod-active):not(:only-of-type) .workspace-leaf-content[data-type="markdown"] .view-content {
+  opacity: 0.72;
 }
-body.terminal-gutter .cm-content > .cm-line {
-  counter-increment: term-line;
-  position: relative;
+
+/* --------------------------------------------------------------------------
+   6g. ASCII checkboxes. The box stays the size Obsidian gives it, so list
+   alignment is untouched; the status character is drawn inside it as text.
+   Obsidian treats every non-space status as checked.
+   -------------------------------------------------------------------------- */
+body.terminal-ascii-checkboxes :is(li, .HyperMD-task-line, input)[data-task] {
+  --term-task-glyph: "x";
+  --term-task-color: var(--term-fg-bright);
 }
-body.terminal-gutter .cm-content > .cm-line::before {
-  content: counter(term-line);
-  position: absolute;
-  left: -3.4em;
-  width: 2.6em;
-  text-align: right;
-  color: var(--term-fg-faint);
-  font-variant-numeric: tabular-nums;
+body.terminal-ascii-checkboxes :is(li, .HyperMD-task-line, input)[data-task="/"] { --term-task-glyph: "/"; --term-task-color: var(--term-ansi-yellow); }
+body.terminal-ascii-checkboxes :is(li, .HyperMD-task-line, input)[data-task="-"] { --term-task-glyph: "-"; --term-task-color: var(--term-fg-faint); }
+body.terminal-ascii-checkboxes :is(li, .HyperMD-task-line, input)[data-task=">"] { --term-task-glyph: ">"; --term-task-color: var(--term-ansi-blue); }
+body.terminal-ascii-checkboxes :is(li, .HyperMD-task-line, input)[data-task="<"] { --term-task-glyph: "<"; --term-task-color: var(--term-ansi-cyan); }
+body.terminal-ascii-checkboxes :is(li, .HyperMD-task-line, input)[data-task="!"] { --term-task-glyph: "!"; --term-task-color: var(--term-ansi-red); }
+body.terminal-ascii-checkboxes :is(li, .HyperMD-task-line, input)[data-task="?"] { --term-task-glyph: "?"; --term-task-color: var(--term-ansi-orange); }
+body.terminal-ascii-checkboxes :is(li, .HyperMD-task-line, input)[data-task="*"] { --term-task-glyph: "*"; --term-task-color: var(--term-ansi-magenta); }
+
+body.terminal-ascii-checkboxes input.task-list-item-checkbox:checked {
+  background-color: transparent;
+  border-color: var(--term-task-color, var(--term-fg-bright));
+}
+body.terminal-ascii-checkboxes input.task-list-item-checkbox:checked::after {
+  content: var(--term-task-glyph, "x");
+  inset: -1px;
+  width: auto;
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-mask-image: none;
+  background-color: transparent;
+  color: var(--term-task-color, var(--term-fg-bright));
+  font-family: var(--term-mono-font);
   font-size: 0.82em;
-  pointer-events: none;
-  user-select: none;
+  font-weight: 700;
+  line-height: 1;
+}
+/* Cancelled reads as struck out, like done. */
+body.terminal-ascii-checkboxes li[data-task="-"],
+body.terminal-ascii-checkboxes .markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="-"] {
+  text-decoration: line-through;
+  color: var(--term-fg-faint);
 }
 
 
@@ -1104,7 +1221,8 @@ body.terminal-gutter .cm-content > .cm-line::before {
    ========================================================================== */
 
 /* --- scanlines + tube vignette, on the note surface only ----------------- */
-body.terminal-scanlines .mod-root .workspace-leaf-content::after {
+/* Notes only: not Canvas, graph, PDFs or images, and not on mobile. */
+body.terminal-scanlines:not(.is-mobile) .mod-root .workspace-leaf-content[data-type="markdown"]::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -1183,6 +1301,17 @@ body.terminal-block-caret .cm-editor .cm-cursor.cm-cursor-primary {
 body.terminal-block-caret .cm-editor .cm-cursor.cm-cursor-secondary {
   border-left-color: var(--term-fg-dim);
 }
+/* An editor without focus keeps a hollow block where its cursor was, as an
+   unfocused terminal window does. CodeMirror hides the cursor layer's
+   elements when unfocused, so this turns the primary one back on. */
+body.terminal-block-caret .markdown-source-view.mod-cm6 .cm-editor:not(.cm-focused) .cm-cursorLayer .cm-cursor.cm-cursor-primary {
+  display: block;
+  box-sizing: border-box;
+  width: 0.55em;
+  border: 1px solid var(--term-fg-dim);
+  box-shadow: none;
+  opacity: 0.7;
+}
 
 /* Blinking underscore after the note title. Tied to the caret toggle now that
    the heading-prompt toggle is gone. A full block at this size was a lot of lit
@@ -1192,7 +1321,7 @@ body.terminal-block-caret .cm-editor .cm-cursor.cm-cursor-secondary {
    No font-size override, unlike the block it replaced: the title face is
    monospace, so 1em makes the underscore exactly one cell wide, which is where
    a terminal would put the cursor. */
-body.terminal-block-caret .inline-title::after {
+body.terminal-block-caret .workspace-leaf.mod-active .inline-title::after {
   content: "_";
   margin-left: 0.06em;
   color: var(--term-fg-bright);
@@ -1221,7 +1350,7 @@ body.terminal-flicker .mod-root .workspace-leaf-content {
    reduced-motion guard, which is a WCAG 2.2.2 problem.
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  body.terminal-block-caret .inline-title::after,
+  body.terminal-block-caret .workspace-leaf.mod-active .inline-title::after,
   body.terminal-flicker .mod-root .workspace-leaf-content {
     animation: none;
   }
